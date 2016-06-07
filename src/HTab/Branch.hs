@@ -266,11 +266,12 @@ createNewNode br
    where newPr = lastPref br + 1
          newBr = br{lastPref = newPr}
 
-initialBranch :: Formula  -> BranchInfo
-initialBranch f
- = addFormulas [pf] emptyBr
+initialBranch :: [Formula]  -> BranchInfo
+initialBranch fs
+ = addFormulas pfs emptyBr
     where
-      pf = firstPrefixedFormula f
+      n = length fs
+      pfs = firstPrefixedFormulas fs
       initClasses = DS.mkDSet
       emptyBr =
        Branch{ accStr            = emptyRels,
@@ -278,7 +279,7 @@ initialBranch f
                boxFwd            = I.empty,
                diffs             = I.empty,
                diaRlCh           = I.empty,
-               lastPref          = 0,
+               lastPref          = n - 1,
                equivClasses      = initClasses
              }
 

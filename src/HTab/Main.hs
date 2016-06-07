@@ -1,6 +1,5 @@
 module HTab.Main
     ( runWithParams
-    , TaskRunFlag(..)
     ) where
 
 import Control.Applicative ( (<$>) )
@@ -25,40 +24,36 @@ import HTab.ModelGen ( Model, toDotFrame )
 
 data TaskRunFlag = SUCCESS | FAILURE
 
-runWithParams :: Params -> IO (Maybe TaskRunFlag)
+runWithParams :: Params -> IO ()
 runWithParams p =
  time "Total time: "
   $ do
-     let parse i = if head (words i)  == "begin"
-                        then F.simpleParse i else F.parse i
-     allTasks <- parse <$> readFile (filename p)
+     formulas <- F.parse <$> readFile (filename p)
      --
      result <- if timeout p == 0
-                then Just <$> runTasks allTasks p
+                then Just <$> runTasks formulas p
                 else T.timeout (timeout p * (10::Int)^(6::Int))
-                               (runTasks allTasks p)
+                               (runTasks formulas p)
      --
      case result of
         Nothing      -> myPutStrLn "\nTimeout.\n"
         Just SUCCESS -> myPutStrLn "\nAll tasks successful.\n"
         Just FAILURE -> myPutStrLn "\nOne task failed.\n"
-     --
-     return result
 
 --
 
-runTasks :: Formula -> Params -> IO TaskRunFlag
-runTasks f p =
+runTasks :: [Formula] -> Params -> IO TaskRunFlag
+runTasks fs p =
  do
-    myPutStrLn "== Checking theory satisfiability =="
+    myPutStrLn "== satisfiability =="
     --
     when (showFormula p)
        $ myPutStrLn
               $ unlines ["Input for SAT test:",
-                         "{ " ++ show f ++ " }",
+                         "{",  unlines (map show fs) ++ "}",
                          "End of input"]
     --
-    (result,stats) <- tableauInit p $ initialBranch f
+    (result,stats) <- tableauInit p $ initialBranch fs
     --
     whenNormal $ printOutMetricsFinal stats
     --

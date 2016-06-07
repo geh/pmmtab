@@ -7,20 +7,23 @@ module HTab.Formula
     , disj
     , prefix
     , negPr
-    , firstPrefixedFormula
+    , firstPrefixedFormulas
     , parse
-    , simpleParse
-    , HyLoFormula
     , hasKn
     ) where
 
-import Data.List ( delete, nub )
+import Data.List ( nub )
 
-import qualified HyLo.Signature.String as S
+import Data.List.Split ( splitOn )
 
-import qualified HyLo.InputFile as InputFile
-import qualified HyLo.InputFile.Parser as P
-import qualified HyLo.Formula as F
+import Text.Read ( Read(..) )
+
+import Text.ParserCombinators.ReadP ( string, skipSpaces, )
+import Text.ParserCombinators.ReadPrec ( ReadPrec, (<++), choice,
+                                         lift, prec, pfail, reset )
+import Control.Applicative    ( (<$>) )
+
+import Data.Char (isSpace)
 
 type Prefix = Int
 
@@ -45,35 +48,57 @@ instance Show Formula where
  show Top        = "T"
  show Bot        = "F"
 
+instance Read Formula where
+    readPrec = choice [do t <- left; infixOps t,
+                       do t <- paren readPrec; infixOps t]
+
+
+left :: ReadPrec Formula
+left = choice [
+           do token "T" ; return Top,
+           do token "F"; return Bot,
+           do token "k"; return Known,
+           prec 9 $ do token "!"; neg <$> readPrec,
+           prec 9 $ do token "<>"; Dia <$> readPrec,
+           prec 9 $ do token "[]"; Box <$> readPrec
+          ]
+
+infixOps :: Formula -> ReadPrec Formula
+infixOps f = first [onPrec 4 $
+                      do token "^"   ; f' <- readPrec; infixOps (f `conj` f'),
+                    onPrec 4 $
+                      do token "&"   ; f' <- readPrec; infixOps (f `conj` f'),
+                    onPrec 3 $
+                      do token "v"   ; f' <- readPrec; infixOps (f `disj` f'),
+                    onPrec 2 $
+                      do token "-->" ; f' <- readPrec; infixOps (f `imp` f'),
+                    onPrec 1 $
+                      do token "<-->"; f' <- readPrec; infixOps (f `dimp` f'),
+                    return f
+                   ]
+
+onPrec :: Int -> ReadPrec t -> ReadPrec t
+onPrec p a  = do r <- first [prec 0 $ Just <$> a,
+                             prec (p - 1) $ return Nothing,
+                             prec p $ Just <$> a]
+                 maybe pfail return r
+
+first :: [ReadPrec t] -> ReadPrec t
+first = foldr1 (<++)
+
+token :: String -> ReadPrec ()
+token s = blanks >> lift (string s) >> blanks
+
+blanks :: ReadPrec ()
+blanks = lift skipSpaces
+
+paren :: ReadPrec a -> ReadPrec a
+paren a = do token "("; r <- reset a; token ")"; return r
+
 -- parsing of the input file
 
-parse :: String -> Formula
-parse s = theory
-    where parseOutput = InputFile.myparse s       -- direct parse from hylolib
-          theory      = convert $ P.theory parseOutput
-
-simpleParse :: String -> Formula
-simpleParse s =
- parse $ "signature { automatic } theory { " ++ removeBeginEnd s ++ "}"
- where removeBeginEnd = unwords . delete "begin" . delete "end" . words
-
-convert :: [F.Formula S.NomSymbol S.PropSymbol S.RelSymbol] -> Formula
-convert = conv_ . foldr (F.:&:) F.Top
-
-conv_ :: F.Formula S.NomSymbol S.PropSymbol S.RelSymbol -> Formula
-conv_ F.Top             = Top
-conv_ F.Bot             = Bot
-conv_ (F.Prop _)        = Known
-conv_ (F.Neg  f)        = neg $ conv_ f
-conv_ (f1 F.:&:    f2)  = conv_ f1 `conj` conv_  f2
-conv_ (f1 F.:|:    f2)  = conv_ f1 `disj` conv_  f2
-conv_ (f1 F.:-->:  f2)  = conv_ f1 `imp`  conv_  f2
-conv_ (f1 F.:<-->: f2)  = conv_ f1 `dimp` conv_  f2
-conv_ (F.Diam _ f)      = Dia (conv_ f)
-conv_ (F.Box  _ f)      = Box (conv_ f)
-conv_ f                 = error (show f ++ "not supported")
-
-type HyLoFormula = F.Formula S.NomSymbol S.PropSymbol S.RelSymbol
+parse :: String -> [Formula]
+parse s = map read $ filter (not . all isSpace) $ splitOn ";" s
 
 -- CONSTRUCTORS
 
@@ -152,8 +177,10 @@ instance Show PrFormula where
 prefix :: Prefix -> [Prefix] -> [Formula] -> [PrFormula]
 prefix p prs fs = [PrFormula p prs formula|formula <- fs]
 
-firstPrefixedFormula :: Formula -> PrFormula
-firstPrefixedFormula = PrFormula 0 []
+firstPrefixedFormulas :: [Formula] -> [PrFormula]
+firstPrefixedFormulas fs = go 0 fs
+ where go n (f:fs_)= (PrFormula n [] f:go (n+1) fs_)
+       go _ [] = []
 
 negPr :: PrFormula -> PrFormula
 negPr (PrFormula p ps (Con _)) = PrFormula p ps Top

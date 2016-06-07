@@ -5,10 +5,10 @@ module HTab.Tableau
 
 import System.Console.CmdArgs ( whenLoud )
 import Control.Monad.State(StateT,lift,modify)
-import HTab.Statistics(Statistics,updateStep,printOutMetrics,
+import HTab.Statistics(Statistics,updateStep,
                        recordClosedBranch,recordFiredRule)
 import HTab.Branch(BranchInfo(..))
-import HTab.CommandLine(Params,configureStats, maxDepth)
+import HTab.CommandLine(Params, maxDepth)
 import HTab.Rules(applyRule,applicableRule,ruleToId)
 import HTab.ModelGen ( Model, buildModel )
 
@@ -17,12 +17,11 @@ data OpenFlag = OPEN Model | CLOSED
 type TableauMonad a = StateT Statistics IO a
 
 tableauStart :: Params -> BranchInfo -> TableauMonad OpenFlag
-tableauStart p bi = configureStats p >> tableauDown p 0 bi
+tableauStart p bi = tableauDown p 0 bi
 
 tableauDown :: Params -> Depth -> BranchInfo -> TableauMonad OpenFlag
 tableauDown p depth branchInfo =
       do let verbose = lift . whenLoud . putStrLn
-         printOutMetrics
          modify updateStep
          verbose $ ">> Depth " ++ show depth
          case branchInfo of

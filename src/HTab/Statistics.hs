@@ -2,7 +2,7 @@ module HTab.Statistics
 (   Statistics, StatisticsState, StatisticsStateIO,
     recordFiredRule, recordClosedBranch,
 
-    printOutMetricsFinal, printOutMetrics,
+    printOutMetricsFinal,
 
     initialStatisticsStateFor,
     setPrintOutInterval,
@@ -11,8 +11,7 @@ module HTab.Statistics
 
 ) where
 
-import Control.Monad.State(MonadState , MonadIO, modify, unless,
-                           gets, when)
+import Control.Monad.State(MonadState , MonadIO, modify, unless )
 
 import qualified Control.Monad.State as State(liftIO)
 import Control.DeepSeq ( NFData, rnf )
@@ -42,10 +41,6 @@ updateStep :: Statistics -> Statistics
 updateStep s@(Stat _  _     0)   = s
 updateStep stat                  = stat{count = count stat + 1}
 
-needsToPrintOut :: Statistics -> Bool
-needsToPrintOut (Stat _  _     0)  = False
-needsToPrintOut (Stat _  iter toi) = iter > 0 && iter `mod` toi == 0
-
 defaultStats :: Statistics
 defaultStats = Stat{metrics=[closedBranches, ruleApplicationCount],
                     count=0, step=0}
@@ -70,17 +65,6 @@ recordClosedBranch = modify (updateMetrics recordClosedBranchM)
 printOutMetricsFinal :: Statistics -> IO ()
 printOutMetricsFinal stats =
            liftIO $ printOutList (metrics stats)
-
-printOutMetrics :: StatisticsStateIO ()
-printOutMetrics = do  shouldPrint <- gets needsToPrintOut
-                      when shouldPrint  $ do
-                          liftIO $ putStr "(partial statistics: iteration "
-                          iter <- gets count
-                          liftIO . putStr . show $ iter
-                          liftIO $ putStrLn ")"
-                          ms <- gets metrics
-                          liftIO $ printOutList ms
-
 
 printOutList :: Show a => [a] -> IO ()
 printOutList ms = unless ( null ms ) $ do

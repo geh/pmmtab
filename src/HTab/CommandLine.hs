@@ -2,13 +2,11 @@
 module HTab.CommandLine
     ( Params(..)
     , defaultParams
-    , configureStats
     , checkParams
     ) where
 
 import System.Console.CmdArgs
 import Data.List ( sort )
-import HTab.Statistics( StatisticsState, setPrintOutInterval )
 
 data Params = Params {
            filename        :: FilePath,
@@ -16,7 +14,6 @@ data Params = Params {
            pdf             :: Bool,
            timeout         :: Int,
            maxDepth        :: Int,
-           stats           :: Int,
            strategy        :: String,
            semBranch       :: Bool,
            showFormula     :: Bool
@@ -30,7 +27,6 @@ defaultParams
        pdf         := True    += help "output model in pdf format (otherwise: only dot)",
        timeout     := 0       += name "t" += help "timeout (in seconds, default=none)",
        maxDepth    := 0 += name "d" += help "return open branch when depth reached (default=none)",
-       stats       := 0       += help "display statistics every n steps (default=none)",
        strategy    := strategyVal += help "specify rule order",
        semBranch   := True    += help "enable semantic branching (default)",
        showFormula := False   += help "display formula"
@@ -57,5 +53,3 @@ checkParams p
  | otherwise = return True
   where notPermutationOf l1 l2 = sort l1 /= sort l2
 
-configureStats :: Params -> StatisticsState ()
-configureStats p = setPrintOutInterval $ stats p
