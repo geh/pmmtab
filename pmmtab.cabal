@@ -9,7 +9,7 @@ License:             GPL
 License-file:        COPYING
 Author:              Guillaume Hoffmann, Carlos Areces, Daniel Gorín, Juan Heguiabehere
 Maintainer:          guillaumh@gmail.com
-Cabal-version:       >= 1.6.0
+Cabal-version:       >= 1.22
 Build-type:          Simple
 
 Data-files:
@@ -20,11 +20,8 @@ Data-files:
 Extra-source-files:  tests/test-example-formulas.hs
                      tests/coverage.sh
 
-Flag static
-  Description: Build a static binary
-  Default:     False
-
 Executable          pmmtab
+  Default-language:    Haskell2010
   Main-is:             pmmtab.hs
   Other-modules:       HTab.Branch
                        HTab.CommandLine
@@ -37,23 +34,21 @@ Executable          pmmtab
                        HTab.Rules
                        HTab.Statistics
                        HTab.Tableau
-  Build-Depends:       base >= 4, base < 5,
+  Build-Depends:       base >= 4.8,
                        mtl >= 2, mtl < 3,
                        containers,
                        deepseq,
                        strict,
-                       cmdargs >= 0.10.1, cmdargs < 1.0,
+                       cmdargs >= 0.10.10,
                        process >= 1.0, process < 2,
-                       hylolib == 1.4.*,
-                       data-ordlist == 0.4.* , split
-  Extensions:          GADTs
+                       hylolib >= 1.5.1,
+                       data-ordlist == 0.4.*,
+                       split
+  Default-extensions:  GADTs
                        DeriveDataTypeable
                        FlexibleContexts
                        Rank2Types
                        ScopedTypeVariables
   Hs-Source-Dirs:      src
   ghc-options:         -O2 -Wall
-  ghc-prof-options:    -auto-all
 
-  if flag(static)
-    ghc-options: -static -optl-static -optl-pthread
