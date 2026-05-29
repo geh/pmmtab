@@ -21,7 +21,6 @@ import Text.Read ( Read(..) )
 import Text.ParserCombinators.ReadP ( string, skipSpaces, )
 import Text.ParserCombinators.ReadPrec ( ReadPrec, (<++), choice,
                                          lift, prec, pfail, reset )
-import Control.Applicative    ( (<$>) )
 
 import Data.Char (isSpace)
 

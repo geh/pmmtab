@@ -2,11 +2,10 @@ module HTab.Main
     ( runWithParams
     ) where
 
-import Control.Applicative ( (<$>) )
 import Control.Monad       ( when )
 import Control.Monad.State( runStateT )
 
-import System.Cmd ( system )
+import System.Process ( system )
 import System.Console.CmdArgs ( whenNormal, whenLoud )
 
 import System.CPUTime( getCPUTime )

@@ -1,3 +1,0 @@
-know before diamond to merge early
-
-pmmtab  -f examples/sat/inf.frm   --show   -p -m mod2  --sembranch=false  --strategy="k<|" -d 255

@@ -1,8 +1,1 @@
-signature { propositions { k } }
-
-theory
-{
- <> ( (<>[]false) & (<>( k & !<>[]false)));
- 
-
-}
+<>((<>[]F) & (<>( k & !<>[]F)));

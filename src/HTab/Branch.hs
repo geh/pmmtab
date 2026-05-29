@@ -62,7 +62,7 @@ instance Show Branch where
    where
     showIMap :: (a -> String) -> String -> IntMap a -> String
     showIMap vShow sep
-     = I.foldWithKey (\k v -> (++ sep ++ show k ++ " -> " ++ vShow v )) ""
+     = I.foldrWithKey (\k v -> (++ sep ++ show k ++ " -> " ++ vShow v )) ""
     showMap sep = Map.foldrWithKey (\k v -> (++ sep ++ show k ++ " -> " ++ show v )) ""
 
 data Todo = Todo{disjTodo :: [PrFormula],

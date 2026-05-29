@@ -1,24 +1,15 @@
+Cabal-version:       2.0
 Name:                pmmtab
 Version:             1.6.0
 Synopsis:            Tableau based theorem prover for hybrid logics
-Description:         Tableau based theorem prover for hybrid logics
-Homepage:            http://www.glyc.dc.uba.ar/intohylo/htab.php
-Bug-reports:         http://code.google.com/p/intohylo/
+Homepage:            https://github.com/geh/pmmtab
 Category:            Theorem provers
-License:             GPL
-License-file:        COPYING
-Author:              Guillaume Hoffmann, Carlos Areces, Daniel Gorín, Juan Heguiabehere
-Maintainer:          guillaumh@gmail.com
-Cabal-version:       >= 1.22
 Build-type:          Simple
 
 Data-files:
              examples/*.sh
              examples/sat/*.frm
              examples/unsat/*.frm
-
-Extra-source-files:  tests/test-example-formulas.hs
-                     tests/coverage.sh
 
 Executable          pmmtab
   Default-language:    Haskell2010
@@ -41,7 +32,7 @@ Executable          pmmtab
                        strict,
                        cmdargs >= 0.10.10,
                        process >= 1.0, process < 2,
-                       hylolib >= 1.5.1,
+                       hylolib >= 1.5.5,
                        data-ordlist == 0.4.*,
                        split
   Default-extensions:  GADTs
